@@ -1,11 +1,18 @@
 const express = require('express')
 const { MongoClient } = require('mongodb')
 require('dotenv').config()
+const fs = require('fs')
+const https = require('https')
 
 const app = express();
 const PORT  = process.env.PORT;
 
 const uri = process.env.MONGODB_URI
+
+const options = {
+    key : fs.readFileSync('/etc/letsencrypt/live/bigbawbaw.site/privkey.pem'),
+    cert : fs.readFileSync('/etc/letsencrypt/live/bigbawbaw.site/fullchain.pem')
+}
 
 const client  = new MongoClient(uri);
 
@@ -54,6 +61,6 @@ app.get('/movies/:title', async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-});
+https.createServer(options, app).listen(443, () => {
+    console.log('HTTPS server running on 443');
+})
